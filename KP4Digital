@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KP4 PNS MANDIRI — Kartu Permohonan Penambahan Penghasilan Pegawai</title>
+  <!-- SheetJS for Excel (.xlsx) export/import -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- html2pdf.js for A4 PDF generation -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <style>
+    :root {
+      --navy: #0f294a;
+      --navy-dark: #091a30;
+      --navy-light: #1e4372;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --warn-bg: #fef3c7;
+      --warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 41, 74, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Layout */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background: var(--navy);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; bottom: 0; left: 0;
+      z-index: 100;
+      transition: transform 0.25s ease;
+    }
+
+    .brand {
+      padding: 20px 18px;
+      background: var(--navy-dark);
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      margin: 0;
+    }
+    .brand-sub {
+      font-size: 11.5px;
+      color: #cbd5e1;
+      margin-top: 4px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 12px 10px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      margin-bottom: 4px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); }
+    .nav-btn.active {
+      background: #ffffff;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .sidebar-footer {
+      padding: 14px 16px;
+      font-size: 12px;
+      color: #cbd5e1;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      background: var(--navy-dark);
+    }
+
+    .main-area {
+      flex: 1;
+      margin-left: 260px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+    .page-title {
+      margin: 0;
+      font-size: 20px;
+      color: var(--navy);
+      font-weight: 700;
+    }
+    .save-indicator {
+      font-size: 12.5px;
+      color: var(--success-text);
+      background: var(--success-bg);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .content {
+      padding: 24px;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Cards & Forms */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .col-span-2 { grid-column: span 2; }
+
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 13px; font-weight: 600; color: var(--text); }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--navy-light);
+      border-color: var(--navy-light);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    /* Buttons */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.05s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:hover { background: var(--navy-light); }
+    .btn-secondary { background: #e2e8f0; color: var(--navy); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-outline { background: #fff; color: var(--navy); border-color: var(--navy); }
+    .btn-outline:hover { background: #f1f5f9; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-text); border-color: #fca5a5; }
+    .btn-sm { padding: 6px 11px; font-size: 12.5px; }
+
+    /* KPI / Stat Cards */
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--navy);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .stat-value { font-size: 18px; font-weight: 700; color: var(--navy); margin-top: 4px; word-break: break-word; }
+
+    /* Alerts / Badges */
+    .alert {
+      padding: 13px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .alert-warn { background: var(--warn-bg); color: var(--warn-text); border: 1px solid #fcd34d; }
+    .alert-ok { background: var(--success-bg); color: var(--success-text); border: 1px solid #86efac; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .badge-ok { background: var(--success-bg); color: var(--success-text); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn-text); }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: #e2e8f0;
+      color: var(--navy);
+      font-weight: 700;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--navy-dark);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Modal for Edit Anak */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: var(--radius);
+      max-width: 720px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+
+    /* Official KP4 A4 Print Layout */
+    .preview-wrapper {
+      background: #64748b;
+      padding: 20px;
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    .kp4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      margin: 0 auto;
+      padding: 14mm 15mm;
+      font-family: "Times New Roman", Times, serif;
+      font-size: 11pt;
+      line-height: 1.35;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    }
+    .kp4-header {
+      text-align: center;
+      border-bottom: 2.5px solid #000;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .kp4-header h2 {
+      margin: 0;
+      font-size: 13.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .kp4-header p { margin: 2px 0 0; font-size: 10.5pt; }
+    .kp4-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 10px;
+      font-size: 10pt;
+    }
+    .kp4-table th, .kp4-table td {
+      border: 1px solid #000;
+      padding: 4px 6px;
+      background: transparent;
+      color: #000;
+    }
+    .kp4-table th { font-weight: 700; text-align: center; background: #f1f5f9; }
+    .kp4-info-table { width: 100%; border-collapse: collapse; margin-bottom: 10px; font-size: 10.5pt; }
+    .kp4-info-table td { padding: 2.5px 4px; vertical-align: top; border: none; }
+    .kp4-sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 20px;
+      font-size: 10.5pt;
+      text-align: center;
+    }
+    .kp4-sig-space { height: 62px; }
+
+    /* Responsive */
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 90;
+    }
+    @media (max-width: 900px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: inline-flex; }
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .col-span-2 { grid-column: span 1; }
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #kp4-sheet, #kp4-sheet * { visibility: visible; }
+      #kp4-sheet {
+        position: fixed;
+        left: 0; top: 0;
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0;
+        padding: 12mm 14mm;
+        box-shadow: none;
+      }
+      @page { size: A4 portrait; margin: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <h1 class="brand-title">KP4 PNS MANDIRI</h1>
+        <div class="brand-sub">Kartu Permohonan Penambahan Penghasilan Pegawai</div>
+      </div>
+      <ul class="nav-list" id="navList">
+        <li><button class="nav-btn active" data-view="dashboard">📊 Dashboard</button></li>
+        <li><button class="nav-btn" data-view="profil">🪪 Profil Pegawai</button></li>
+        <li><button class="nav-btn" data-view="pasangan">💍 Data Suami/Istri</button></li>
+        <li><button class="nav-btn" data-view="anak">👶 Data Anak</button></li>
+        <li><button class="nav-btn" data-view="tahunan">📝 Pengisian KP4 Tahunan</button></li>
+        <li><button class="nav-btn" data-view="riwayat">📚 Riwayat KP4</button></li>
+        <li><button class="nav-btn" data-view="cetak">🖨️ Cetak KP4 (PDF)</button></li>
+        <li><button class="nav-btn" data-view="backup">💾 Backup &amp; Restore Data</button></li>
+      </ul>
+      <div class="sidebar-footer">
+        Penyimpanan Lokal Otomatis<br />
+        Mode Mandiri (Single PNS)
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" onclick="toggleSidebar()" aria-label="Buka Menu">☰</button>
+          <h2 class="page-title" id="pageTitle">Dashboard</h2>
+        </div>
+        <div class="save-indicator" id="saveIndicator">✓ Tersimpan otomatis</div>
+      </header>
+
+      <main class="content">
+        <!-- 1. DASHBOARD -->
+        <section id="view-dashboard" class="view">
+          <div id="dashboardAlert"></div>
+
+          <div class="grid-4" style="margin-bottom: 18px;">
+            <div class="stat-card">
+              <div class="stat-label">Nama PNS</div>
+              <div class="stat-value" id="dashNama">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">NIP</div>
+              <div class="stat-value" id="dashNip">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pangkat / Golongan</div>
+              <div class="stat-value" id="dashGolongan">-</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Unit Kerja</div>
+              <div class="stat-value" id="dashUnit">-</div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 20px;">
+            <div class="stat-card">
+              <div class="stat-label">Tahun KP4 Aktif</div>
+              <div class="stat-value" id="dashTahunAktif">2027</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Jumlah Anggota Keluarga</div>
+              <div class="stat-value" id="dashKeluarga">0 orang</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Tahun Terakhir Pengisian</div>
+              <div class="stat-value" id="dashTerakhir">Belum ada</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Alur Cepat Mandiri</h3>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label for="dashYearSelect" style="margin:0;">Tahun Aktif:</label>
+                <select id="dashYearSelect" style="width:auto;" onchange="setActiveYear(this.value)"></select>
+              </div>
+            </div>
+            <p style="margin:0 0 12px; color:var(--muted);">
+              <strong>ISI DATA SEKALI → SIMPAN DATA → TAHUN BERIKUTNYA TINGGAL PERBARUI → CETAK KP4.</strong>
+            </p>
+            <div class="btn-row" style="margin-top:0;">
+              <button class="btn btn-primary" onclick="switchView('tahunan')">Buka Pengisian KP4 Tahunan</button>
+              <button class="btn btn-outline" onclick="switchView('profil')">Lengkapi Profil Pegawai</button>
+              <button class="btn btn-secondary" onclick="switchView('cetak')">Pratinjau &amp; Cetak PDF</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. PROFIL PEGAWAI -->
+        <section id="view-profil" class="view" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Profil Pegawai Negeri Sipil (PNS)</h3>
+              <span class="badge badge-ok">Dipakai Otomatis Tiap Tahun</span>
+            </div>
+            <form id="formProfil" onsubmit="event.preventDefault(); saveProfil(true);">
+              <div class="grid-3">
+                <div class="form-group">
+                  <label for="p_nip">NIP</label>
+                  <input type="text" id="p_nip" placeholder="198501012010011001" />
+                </div>
+                <div class="form-group">
+                  <label for="p_gelar_depan">Gelar Depan</label>
+                  <input type="text" id="p_gelar_depan" placeholder="dr. / Ir. / Drs." />
+                </div>
+                <div class="form-group">
+                  <label for="p_gelar_belakang">Gelar Belakang</label>
+                  <input type="text" id="p_gelar_belakang" placeholder="S.Kom., M.Si." />
+                </div>
+                <div class="form-group col-span-2">
+                  <label for="p_nama">Nama Lengkap (tanpa gelar / sesuai SK)</label>
+                  <input type="text" id="p_nama" placeholder="Nama lengkap pegawai" />
+                </div>
+                <div class="form-group">
+                  <label for="p_jk">Jenis Kelamin</label>
+                  <select id="p_jk">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="p_tempat_lahir">Tempat Lahir</label>
+                  <input type="text" id="p_tempat_lahir" placeholder="Bandar Lampung" />
+                </div>
+                <div class="form-group">
+                  <label for="p_tanggal_lahir">Tanggal Lahir</label>
+                  <input type="date" id="p_tanggal_lahir" />
+                </div>
+                <div class="form-group">
+                  <label for="p_status_kawin">Status Perkawinan</label>
+                  <select id="p_status_kawin">
+                    <option value="Kawin">Kawin</option>
+                    <option value="Belum Kawin">Belum Kawin</option>
+                    <option value="Cerai Hidup">Cerai Hidup</option>
+                    <option value="Cerai Mati">Cerai Mati</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="p_golongan">Pangkat / Golongan</label>
+                  <input type="text" id="p_golongan" placeholder="Penata Muda Tk. I / III/b" />
+                </div>
+                <div class="form-group">
+                  <label for="p_jabatan">Jabatan</label>
+                  <input type="text" id="p_jabatan" placeholder="Pranata Komputer Ahli Pertama" />
+                </div>
+                <div class="form-group">
+                  <label for="p_unit_kerja">Unit Kerja</label>
+                  <input type="text" id="p_unit_kerja" placeholder="Dinas Komunikasi dan Informatika" />
+                </div>
+                <div class="form-group col-span-2">
+                  <label for="p_instansi">Instansi</label>
+                  <input type="text" id="p_instansi" placeholder="Pemerintah Kota Bandar Lampung" />
+                </div>
+                <div class="form-group col-span-2">
+                  <label for="p_alamat">Alamat Rumah</label>
+                  <textarea id="p_alamat" placeholder="Jl. ... RT/RW ... Kelurahan ... Kecamatan ..."></textarea>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Simpan Profil Pegawai</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 3. DATA SUAMI/ISTRI -->
+        <section id="view-pasangan" class="view" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Data Suami / Istri</h3>
+              <span class="badge badge-ok">Dapat Diperbarui Kapan Saja</span>
+            </div>
+            <form id="formPasangan" onsubmit="event.preventDefault(); savePasangan(true);">
+              <div class="grid-3">
+                <div class="form-group">
+                  <label for="s_status_perkawinan">Status Perkawinan Pasangan</label>
+                  <select id="s_status_perkawinan">
+                    <option value="Sudah menikah">Sudah menikah</option>
+                    <option value="Belum menikah">Belum menikah</option>
+                    <option value="Cerai hidup">Cerai hidup</option>
+                    <option value="Cerai mati">Cerai mati</option>
+                  </select>
+                </div>
+                <div class="form-group col-span-2">
+                  <label for="s_nama">Nama Lengkap Suami/Istri</label>
+                  <input type="text" id="s_nama" placeholder="Nama lengkap pasangan" />
+                </div>
+                <div class="form-group">
+                  <label for="s_nik">NIK</label>
+                  <input type="text" id="s_nik" placeholder="16 digit NIK" />
+                </div>
+                <div class="form-group">
+                  <label for="s_tempat_lahir">Tempat Lahir</label>
+                  <input type="text" id="s_tempat_lahir" />
+                </div>
+                <div class="form-group">
+                  <label for="s_tanggal_lahir">Tanggal Lahir</label>
+                  <input type="date" id="s_tanggal_lahir" />
+                </div>
+                <div class="form-group">
+                  <label for="s_tanggal_nikah">Tanggal Perkawinan</label>
+                  <input type="date" id="s_tanggal_nikah" />
+                </div>
+                <div class="form-group">
+                  <label for="s_pekerjaan">Pekerjaan</label>
+                  <input type="text" id="s_pekerjaan" placeholder="Wiraswasta / Guru / PNS / Ibu Rumah Tangga" />
+                </div>
+                <div class="form-group">
+                  <label for="s_status_pns">Status Kepegawaian</label>
+                  <select id="s_status_pns" onchange="toggleNipPasangan()">
+                    <option value="Bukan PNS">Bukan PNS</option>
+                    <option value="PNS">PNS</option>
+                  </select>
+                </div>
+                <div class="form-group" id="nipPasanganWrap">
+                  <label for="s_nip">NIP Pasangan (apabila PNS)</label>
+                  <input type="text" id="s_nip" placeholder="NIP pasangan PNS" />
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">Simpan Data Suami/Istri</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- 4. DATA ANAK -->
+        <section id="view-anak" class="view" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Tambah Data Anak</h3>
+              <span class="badge badge-ok">Riwayat Tahun Sebelumnya Tetap Tersimpan</span>
+            </div>
+            <form id="formAnak" onsubmit="event.preventDefault(); addAnak();">
+              <div class="grid-3">
+                <div class="form-group col-span-2">
+                  <label for="a_nama">Nama Anak</label>
+                  <input type="text" id="a_nama" required placeholder="Nama lengkap anak" />
+                </div>
+                <div class="form-group">
+                  <label for="a_nik">NIK</label>
+                  <input type="text" id="a_nik" placeholder="16 digit NIK" />
+                </div>
+                <div class="form-group">
+                  <label for="a_jk">Jenis Kelamin</label>
+                  <select id="a_jk">
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="a_tempat_lahir">Tempat Lahir</label>
+                  <input type="text" id="a_tempat_lahir" />
+                </div>
+                <div class="form-group">
+                  <label for="a_tanggal_lahir">Tanggal Lahir</label>
+                  <input type="date" id="a_tanggal_lahir" />
+                </div>
+                <div class="form-group">
+                  <label for="a_status_anak">Status Anak</label>
+                  <select id="a_status_anak">
+                    <option value="Kandung">Kandung</option>
+                    <option value="Angkat">Angkat</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label for="a_pendidikan">Pendidikan</label>
+                  <input type="text" id="a_pendidikan" placeholder="TK / SD / SMP / SMA / S1 / Belum sekolah" />
+                </div>
+                <div class="form-group">
+                  <label for="a_pekerjaan">Pekerjaan</label>
+                  <input type="text" id="a_pekerjaan" placeholder="Pelajar / Mahasiswa / Belum bekerja" />
+                </div>
+                <div class="form-group">
+                  <label for="a_status_kawin">Status Perkawinan</label>
+                  <select id="a_status_kawin">
+                    <option value="Belum menikah">Belum menikah</option>
+                    <option value="Sudah menikah">Sudah menikah</option>
+                  </select>
+                </div>
+                <div class="form-group col-span-2">
+                  <label for="a_tanggungan">Status Tanggungan</label>
+                  <select id="a_tanggungan">
+                    <option value="Masih menjadi tanggungan">Masih menjadi tanggungan</option>
+                    <option value="Tidak lagi menjadi tanggungan">Tidak lagi menjadi tanggungan</option>
+                  </select>
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="submit" class="btn btn-primary">+ Tambah Anak</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Daftar Data Anak</h3>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Anak</th>
+                    <th>NIK</th>
+                    <th>TTL</th>
+                    <th>Status Anak</th>
+                    <th>Pendidikan / Pekerjaan</th>
+                    <th>Status Kawin</th>
+                    <th>Tanggungan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyAnak"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. PENGISIAN KP4 TAHUNAN -->
+        <section id="view-tahunan" class="view" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Pengisian KP4 Tahunan (Arsip Terpisah per Tahun)</h3>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <label for="kp4YearSelect" style="margin:0;">Pilih Tahun:</label>
+                <select id="kp4YearSelect" style="width:auto;" onchange="loadKp4Year(this.value)"></select>
+              </div>
+            </div>
+
+            <div id="kp4YearStatus" class="alert alert-warn"></div>
+
+            <div class="btn-row" style="margin-top:0; margin-bottom:18px;">
+              <button class="btn btn-primary" onclick="createKp4ForSelectedYear()">Buat KP4 Tahun Ini</button>
+              <button class="btn btn-outline" onclick="copyFromPreviousYear()">Salin Data Tahun Sebelumnya</button>
+              <button class="btn btn-secondary" onclick="refreshFromMasterData()">Perbarui Data (dari Profil/Keluarga)</button>
+              <button class="btn btn-primary" onclick="saveKp4Draft()">Simpan KP4</button>
+              <button class="btn btn-outline" onclick="goToPrintSelectedYear()">Cetak KP4</button>
+            </div>
+
+            <div class="grid-3" style="margin-bottom:16px;">
+              <div class="form-group">
+                <label for="k_tanggal_pengisian">Tanggal Pengisian</label>
+                <input type="date" id="k_tanggal_pengisian" />
+              </div>
+              <div class="form-group">
+                <label for="k_pejabat_nama">Nama Pejabat Berwenang (Opsional)</label>
+                <input type="text" id="k_pejabat_nama" placeholder="Kepala Bagian Keuangan / Bendahara" />
+              </div>
+              <div class="form-group">
+                <label for="k_pejabat_nip">NIP Pejabat Berwenang (Opsional)</label>
+                <input type="text" id="k_pejabat_nip" placeholder="NIP pejabat" />
+              </div>
+            </div>
+
+            <h4 style="margin:14px 0 6px; color:var(--navy);">Ringkasan Pegawai (Tahun <span class="lblYear"></span>)</h4>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr><th style="width:220px;">Nama &amp; Gelar</th><td id="k_sum_nama">-</td></tr>
+                  <tr><th>NIP</th><td id="k_sum_nip">-</td></tr>
+                  <tr><th>Pangkat / Golongan</th><td id="k_sum_gol">-</td></tr>
+                  <tr><th>Jabatan / Unit Kerja</th><td id="k_sum_unit">-</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:16px 0 6px; color:var(--navy);">Ringkasan Suami/Istri</h4>
+            <div class="table-wrap">
+              <table>
+                <tbody>
+                  <tr><th style="width:220px;">Nama &amp; Status</th><td id="k_sum_pasangan">-</td></tr>
+                  <tr><th>NIK / Pekerjaan</th><td id="k_sum_pasangan_det">-</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h4 style="margin:16px 0 6px; color:var(--navy);">Daftar Anak pada Arsip Tahun <span class="lblYear"></span></h4>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>No</th>
+                    <th>Nama Anak</th>
+                    <th>Status Anak</th>
+                    <th>TTL</th>
+                    <th>Status Kawin</th>
+                    <th>Status Tanggungan</th>
+                    <th>Ubah Tanggungan Tahun Ini</th>
+                  </tr>
+                </thead>
+                <tbody id="k_tbodyAnak"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. RIWAYAT KP4 -->
+        <section id="view-riwayat" class="view" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Riwayat Arsip KP4 per Tahun</h3>
+              <button class="btn btn-sm btn-outline" onclick="addCustomYear()">+ Tambah Tahun</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Tahun</th>
+                    <th>Tanggal Pengisian</th>
+                    <th>Status</th>
+                    <th>Jumlah Anak</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="tbodyRiwayat"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- 7. CETAK KP4 (PDF) -->
+        <section id="view-cetak" class="view" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Cetak Formulir KP4 (Ukuran A4)</h3>
+              <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                <label for="printYearSelect" style="margin:0;">Tahun Arsip:</label>
+                <select id="printYearSelect" style="width:auto;" onchange="renderKp4Sheet(this.value)"></select>
+                <button class="btn btn-sm btn-outline" onclick="renderKp4Sheet()">Pratinjau PDF</button>
+                <button class="btn btn-sm btn-primary" onclick="downloadPdf()">Unduh PDF</button>
+                <button class="btn btn-sm btn-secondary" onclick="window.print()">Cetak Langsung</button>
+              </div>
+            </div>
+            <p style="margin:0 0 12px; font-size:13.5px; color:var(--muted);">
+              Pastikan arsip tahun yang dipilih sudah disimpan pada menu <strong>Pengisian KP4 Tahunan</strong>.
+            </p>
+            <div class="preview-wrapper">
+              <div id="kp4-sheet" class="kp4-sheet"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. BACKUP & RESTORE DATA -->
+        <section id="view-backup" class="view" style="display:none;">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Backup, Restore &amp; Ekspor/Impor Excel</h3>
+            </div>
+            <p style="color:var(--muted); margin-top:0;">
+              Seluruh data disimpan secara permanen di <strong>localStorage</strong> browser perangkat Anda. Gunakan fitur di bawah untuk mencadangkan data atau memindahkannya ke perangkat lain.
+            </p>
+            <div class="grid-2">
+              <div class="card" style="box-shadow:none; margin:0;">
+                <h4 style="margin:0 0 8px; color:var(--navy);">JSON (Backup &amp; Restore Penuh)</h4>
+                <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">
+                  Menyimpan seluruh profil, pasangan, anak, dan arsip tahunan tanpa kehilangan struktur.
+                </p>
+                <div class="btn-row" style="margin-top:0;">
+                  <button class="btn btn-primary" onclick="exportJson()">Backup ke JSON</button>
+                  <label class="btn btn-outline" style="margin:0;">
+                    Restore dari JSON
+                    <input type="file" accept=".json,application/json" style="display:none;" onchange="importJson(event)" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="card" style="box-shadow:none; margin:0;">
+                <h4 style="margin:0 0 8px; color:var(--navy);">Excel (.xlsx) Ekspor &amp; Impor</h4>
+                <p style="font-size:13px; color:var(--muted); margin:0 0 12px;">
+                  Ekspor data ke Excel untuk arsip/pemeriksaan atau impor kembali file Excel hasil ekspor.
+                </p>
+                <div class="btn-row" style="margin-top:0;">
+                  <button class="btn btn-primary" onclick="exportExcel()">Ekspor ke Excel</button>
+                  <label class="btn btn-outline" style="margin:0;">
+                    Impor dari Excel
+                    <input type="file" accept=".xlsx,.xls" style="display:none;" onchange="importExcel(event)" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal Edit Anak -->
+  <div class="modal-backdrop" id="modalAnak">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">Edit Data Anak</h3>
+        <button class="btn btn-sm btn-secondary" onclick="closeAnakModal()">✕</button>
+      </div>
+      <form id="formEditAnak" onsubmit="event.preventDefault(); saveEditAnak();">
+        <input type="hidden" id="e_id" />
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="e_nama">Nama Anak</label>
+            <input type="text" id="e_nama" required />
+          </div>
+          <div class="form-group">
+            <label for="e_nik">NIK</label>
+            <input type="text" id="e_nik" />
+          </div>
+          <div class="form-group">
+            <label for="e_jk">Jenis Kelamin</label>
+            <select id="e_jk">
+              <option value="Laki-laki">Laki-laki</option>
+              <option value="Perempuan">Perempuan</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="e_tempat_lahir">Tempat Lahir</label>
+            <input type="text" id="e_tempat_lahir" />
+          </div>
+          <div class="form-group">
+            <label for="e_tanggal_lahir">Tanggal Lahir</label>
+            <input type="date" id="e_tanggal_lahir" />
+          </div>
+          <div class="form-group">
+            <label for="e_status_anak">Status Anak</label>
+            <select id="e_status_anak">
+              <option value="Kandung">Kandung</option>
+              <option value="Angkat">Angkat</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="e_pendidikan">Pendidikan</label>
+            <input type="text" id="e_pendidikan" />
+          </div>
+          <div class="form-group">
+            <label for="e_pekerjaan">Pekerjaan</label>
+            <input type="text" id="e_pekerjaan" />
+          </div>
+          <div class="form-group">
+            <label for="e_status_kawin">Status Perkawinan</label>
+            <select id="e_status_kawin">
+              <option value="Belum menikah">Belum menikah</option>
+              <option value="Sudah menikah">Sudah menikah</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="e_tanggungan">Status Tanggungan</label>
+            <select id="e_tanggungan">
+              <option value="Masih menjadi tanggungan">Masih menjadi tanggungan</option>
+              <option value="Tidak lagi menjadi tanggungan">Tidak lagi menjadi tanggungan</option>
+            </select>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          <button type="button" class="btn btn-secondary" onclick="closeAnakModal()">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "KP4_PNS_MANDIRI_V1";
+
+    const DEFAULT_STATE = {
+      activeYear: 2027,
+      years: [2026, 2027, 2028],
+      profil: {
+        nip: "",
+        gelarDepan: "",
+        nama: "",
+        gelarBelakang: "",
+        tempatLahir: "",
+        tanggalLahir: "",
+        jenisKelamin: "Laki-laki",
+        golongan: "",
+        jabatan: "",
+        unitKerja: "",
+        instansi: "",
+        alamat: "",
+        statusKawin: "Kawin"
+      },
+      pasangan: {
+        statusPerkawinan: "Sudah menikah",
+        nama: "",
+        nik: "",
+        tempatLahir: "",
+        tanggalLahir: "",
+        tanggalNikah: "",
+        pekerjaan: "",
+        statusPns: "Bukan PNS",
+        nip: ""
+      },
+      anak: [],
+      archives: {} // { "2027": { year, tanggalPengisian, status, pejabatNama, pejabatNip, profil, pasangan, anak } }
+    };
+
+    let state = loadState();
+    let currentView = "dashboard";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          profil: { ...DEFAULT_STATE.profil, ...(parsed.profil || {}) },
+          pasangan: { ...DEFAULT_STATE.pasangan, ...(parsed.pasangan || {}) },
+          anak: Array.isArray(parsed.anak) ? parsed.anak : [],
+          archives: parsed.archives && typeof parsed.archives === "object" ? parsed.archives : {},
+          years: Array.isArray(parsed.years) && parsed.years.length ? parsed.years : [...DEFAULT_STATE.years]
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function persistState(msg = "✓ Tersimpan otomatis") {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const ind = document.getElementById("saveIndicator");
+      if (ind) ind.textContent = msg;
+    }
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function toggleSidebar(force) {
+      const sb = document.getElementById("sidebar");
+      const ov = document.getElementById("overlay");
+      const next = typeof force === "boolean" ? force : !sb.classList.contains("open");
+      sb.classList.toggle("open", next);
+      ov.classList.toggle("open", next);
+    }
+
+    const VIEW_TITLES = {
+      dashboard: "Dashboard",
+      profil: "Profil Pegawai",
+      pasangan: "Data Suami/Istri",
+      anak: "Data Anak",
+      tahunan: "Pengisian KP4 Tahunan",
+      riwayat: "Riwayat KP4",
+      cetak: "Cetak KP4 (PDF)",
+      backup: "Backup & Restore Data"
+    };
+
+    function switchView(viewName) {
+      currentView = viewName;
+      document.querySelectorAll(".view").forEach(el => {
+        el.style.display = el.id === `view-${viewName}` ? "block" : "none";
+      });
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.view === viewName);
+      });
+      document.getElementById("pageTitle").textContent = VIEW_TITLES[viewName] || "KP4 PNS MANDIRI";
+      toggleSidebar(false);
+
+      if (viewName === "dashboard") renderDashboard();
+      if (viewName === "profil") fillProfilForm();
+      if (viewName === "pasangan") fillPasanganForm();
+      if (viewName === "anak") renderAnakTable();
+      if (viewName === "tahunan") { syncYearSelects(); loadKp4Year(state.activeYear); }
+      if (viewName === "riwayat") renderRiwayat();
+      if (viewName === "cetak") { syncYearSelects(); renderKp4Sheet(state.activeYear); }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchView(btn.dataset.view));
+    });
+
+    function syncYearSelects() {
+      const years = [...new Set([...state.years, Number(state.activeYear)])].sort((a, b) => a - b);
+      state.years = years;
+      ["dashYearSelect", "kp4YearSelect", "printYearSelect"].forEach(id => {
+        const sel = document.getElementById(id);
+        if (!sel) return;
+        sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join("");
+        sel.value = String(state.activeYear);
+      });
+    }
+
+    function setActiveYear(y) {
+      state.activeYear = Number(y);
+      persistState();
+      syncYearSelects();
+      renderDashboard();
+      if (currentView === "tahunan") loadKp4Year(state.activeYear);
+      if (currentView === "cetak") renderKp4Sheet(state.activeYear);
+    }
+
+    /* PROFIL */
+    function fillProfilForm() {
+      const p = state.profil;
+      document.getElementById("p_nip").value = p.nip || "";
+      document.getElementById("p_gelar_depan").value = p.gelarDepan || "";
+      document.getElementById("p_nama").value = p.nama || "";
+      document.getElementById("p_gelar_belakang").value = p.gelarBelakang || "";
+      document.getElementById("p_tempat_lahir").value = p.tempatLahir || "";
+      document.getElementById("p_tanggal_lahir").value = p.tanggalLahir || "";
+      document.getElementById("p_jk").value = p.jenisKelamin || "Laki-laki";
+      document.getElementById("p_golongan").value = p.golongan || "";
+      document.getElementById("p_jabatan").value = p.jabatan || "";
+      document.getElementById("p_unit_kerja").value = p.unitKerja || "";
+      document.getElementById("p_instansi").value = p.instansi || "";
+      document.getElementById("p_alamat").value = p.alamat || "";
+      document.getElementById("p_status_kawin").value = p.statusKawin || "Kawin";
+    }
+
+    function saveProfil(notify = false) {
+      state.profil = {
+        nip: document.getElementById("p_nip").value.trim(),
+        gelarDepan: document.getElementById("p_gelar_depan").value.trim(),
+        nama: document.getElementById("p_nama").value.trim(),
+        gelarBelakang: document.getElementById("p_gelar_belakang").value.trim(),
+        tempatLahir: document.getElementById("p_tempat_lahir").value.trim(),
+        tanggalLahir: document.getElementById("p_tanggal_lahir").value,
+        jenisKelamin: document.getElementById("p_jk").value,
+        golongan: document.getElementById("p_golongan").value.trim(),
+        jabatan: document.getElementById("p_jabatan").value.trim(),
+        unitKerja: document.getElementById("p_unit_kerja").value.trim(),
+        instansi: document.getElementById("p_instansi").value.trim(),
+        alamat: document.getElementById("p_alamat").value.trim(),
+        statusKawin: document.getElementById("p_status_kawin").value
+      };
+      persistState();
+      if (notify) showToast("Profil pegawai berhasil disimpan.");
+    }
+
+    /* PASANGAN */
+    function toggleNipPasangan() {
+      const isPns = document.getElementById("s_status_pns").value === "PNS";
+      document.getElementById("nipPasanganWrap").style.opacity = isPns ? "1" : "0.6";
+    }
+
+    function fillPasanganForm() {
+      const s = state.pasangan;
+      document.getElementById("s_status_perkawinan").value = s.statusPerkawinan || "Sudah menikah";
+      document.getElementById("s_nama").value = s.nama || "";
+      document.getElementById("s_nik").value = s.nik || "";
+      document.getElementById("s_tempat_lahir").value = s.tempatLahir || "";
+      document.getElementById("s_tanggal_lahir").value = s.tanggalLahir || "";
+      document.getElementById("s_tanggal_nikah").value = s.tanggalNikah || "";
+      document.getElementById("s_pekerjaan").value = s.pekerjaan || "";
+      document.getElementById("s_status_pns").value = s.statusPns || "Bukan PNS";
+      document.getElementById("s_nip").value = s.nip || "";
+      toggleNipPasangan();
+    }
+
+    function savePasangan(notify = false) {
+      state.pasangan = {
+        statusPerkawinan: document.getElementById("s_status_perkawinan").value,
+        nama: document.getElementById("s_nama").value.trim(),
+        nik: document.getElementById("s_nik").value.trim(),
+        tempatLahir: document.getElementById("s_tempat_lahir").value.trim(),
+        tanggalLahir: document.getElementById("s_tanggal_lahir").value,
+        tanggalNikah: document.getElementById("s_tanggal_nikah").value,
+        pekerjaan: document.getElementById("s_pekerjaan").value.trim(),
+        statusPns: document.getElementById("s_status_pns").value,
+        nip: document.getElementById("s_nip").value.trim()
+      };
+      persistState();
+      if (notify) showToast("Data suami/istri berhasil disimpan.");
+    }
+
+    /* ANAK */
+    function addAnak() {
+      const item = {
+        id: "anak_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        nama: document.getElementById("a_nama").value.trim(),
+        nik: document.getElementById("a_nik").value.trim(),
+        jenisKelamin: document.getElementById("a_jk").value,
+        tempatLahir: document.getElementById("a_tempat_lahir").value.trim(),
+        tanggalLahir: document.getElementById("a_tanggal_lahir").value,
+        statusAnak: document.getElementById("a_status_anak").value,
+        pendidikan: document.getElementById("a_pendidikan").value.trim(),
+        pekerjaan: document.getElementById("a_pekerjaan").value.trim(),
+        statusKawin: document.getElementById("a_status_kawin").value,
+        tanggungan: document.getElementById("a_tanggungan").value
+      };
+      state.anak.push(item);
+      persistState();
+      document.getElementById("formAnak").reset();
+      renderAnakTable();
+      showToast("Data anak ditambahkan.");
+    }
+
+    function renderAnakTable() {
+      const tbody = document.getElementById("tbodyAnak");
+      if (!state.anak.length) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--muted);">Belum ada data anak.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.anak.map((a, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(a.nama)}</strong></td>
+          <td>${escapeHtml(a.nik || "-")}</td>
+          <td>${escapeHtml(a.tempatLahir || "-")}, ${escapeHtml(a.tanggalLahir || "-")}</td>
+          <td>${escapeHtml(a.statusAnak)}</td>
+          <td>${escapeHtml(a.pendidikan || "-")} / ${escapeHtml(a.pekerjaan || "-")}</td>
+          <td>${escapeHtml(a.statusKawin)}</td>
+          <td>
+            <span class="badge ${a.tanggungan === "Masih menjadi tanggungan" ? "badge-ok" : "badge-warn"}">
+              ${escapeHtml(a.tanggungan)}
+            </span>
+          </td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-sm btn-outline" onclick="openEditAnak('${a.id}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteAnak('${a.id}')">Hapus</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function openEditAnak(id) {
+      const a = state.anak.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById("e_id").value = a.id;
+      document.getElementById("e_nama").value = a.nama || "";
+      document.getElementById("e_nik").value = a.nik || "";
+      document.getElementById("e_jk").value = a.jenisKelamin || "Laki-laki";
+      document.getElementById("e_tempat_lahir").value = a.tempatLahir || "";
+      document.getElementById("e_tanggal_lahir").value = a.tanggalLahir || "";
+      document.getElementById("e_status_anak").value = a.statusAnak || "Kandung";
+      document.getElementById("e_pendidikan").value = a.pendidikan || "";
+      document.getElementById("e_pekerjaan").value = a.pekerjaan || "";
+      document.getElementById("e_status_kawin").value = a.statusKawin || "Belum menikah";
+      document.getElementById("e_tanggungan").value = a.tanggungan || "Masih menjadi tanggungan";
+      document.getElementById("modalAnak").classList.add("open");
+    }
+
+    function closeAnakModal() {
+      document.getElementById("modalAnak").classList.remove("open");
+    }
+
+    function saveEditAnak() {
+      const id = document.getElementById("e_id").value;
+      const idx = state.anak.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      state.anak[idx] = {
+        ...state.anak[idx],
+        nama: document.getElementById("e_nama").value.trim(),
+        nik: document.getElementById("e_nik").value.trim(),
+        jenisKelamin: document.getElementById("e_jk").value,
+        tempatLahir: document.getElementById("e_tempat_lahir").value.trim(),
+        tanggalLahir: document.getElementById("e_tanggal_lahir").value,
+        statusAnak: document.getElementById("e_status_anak").value,
+        pendidikan: document.getElementById("e_pendidikan").value.trim(),
+        pekerjaan: document.getElementById("e_pekerjaan").value.trim(),
+        statusKawin: document.getElementById("e_status_kawin").value,
+        tanggungan: document.getElementById("e_tanggungan").value
+      };
+      persistState();
+      closeAnakModal();
+      renderAnakTable();
+      showToast("Data anak diperbarui.");
+    }
+
+    function deleteAnak(id) {
+      if (!confirm("Hapus data anak ini dari daftar aktif? (Arsip tahun sebelumnya tidak akan berubah)")) return;
+      state.anak = state.anak.filter(x => x.id !== id);
+      persistState();
+      renderAnakTable();
+      showToast("Data anak dihapus.");
+    }
+
+    /* PENGISIAN KP4 TAHUNAN */
+    let workingArchive = null;
+
+    function loadKp4Year(year) {
+      year = Number(year);
+      state.activeYear = year;
+      syncYearSelects();
+      document.querySelectorAll(".lblYear").forEach(el => (el.textContent = year));
+
+      const existing = state.archives[String(year)];
+      const statusBox = document.getElementById("kp4YearStatus");
+
+      if (existing) {
+        workingArchive = structuredClone(existing);
+        statusBox.className = "alert alert-ok";
+        statusBox.innerHTML = `<span>KP4 Tahun ${year} berhasil disimpan dan siap dicetak. (Tanggal: ${escapeHtml(existing.tanggalPengisian || "-")})</span>`;
+      } else {
+        workingArchive = {
+          year,
+          tanggalPengisian: new Date().toISOString().slice(0, 10),
+          status: "Belum diisi",
+          pejabatNama: "",
+          pejabatNip: "",
+          profil: structuredClone(state.profil),
+          pasangan: structuredClone(state.pasangan),
+          anak: structuredClone(state.anak)
+        };
+        statusBox.className = "alert alert-warn";
+        statusBox.innerHTML = `<span>KP4 Tahun ${year} belum dibuat. Klik <strong>Buat KP4 Tahun Ini</strong> atau <strong>Simpan KP4</strong> untuk mengarsipkan.</span>`;
+      }
+
+      document.getElementById("k_tanggal_pengisian").value = workingArchive.tanggalPengisian || new Date().toISOString().slice(0, 10);
+      document.getElementById("k_pejabat_nama").value = workingArchive.pejabatNama || "";
+      document.getElementById("k_pejabat_nip").value = workingArchive.pejabatNip || "";
+      renderWorkingSummary();
+      persistState();
+    }
+
+    function renderWorkingSummary() {
+      const p = workingArchive.profil || {};
+      const s = workingArchive.pasangan || {};
+      const fullName = [p.gelarDepan, p.nama, p.gelarBelakang].filter(Boolean).join(" ") || "-";
+      document.getElementById("k_sum_nama").textContent = fullName;
+      document.getElementById("k_sum_nip").textContent = p.nip || "-";
+      document.getElementById("k_sum_gol").textContent = p.golongan || "-";
+      document.getElementById("k_sum_unit").textContent = `${p.jabatan || "-"} — ${p.unitKerja || "-"}`;
+
+      document.getElementById("k_sum_pasangan").textContent = `${s.nama || "-"} (${s.statusPerkawinan || "-"}, ${s.statusPns || "-"})`;
+      document.getElementById("k_sum_pasangan_det").textContent = `NIK: ${s.nik || "-"} | Pekerjaan: ${s.pekerjaan || "-"}`;
+
+      const tbody = document.getElementById("k_tbodyAnak");
+      const list = workingArchive.anak || [];
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted);">Tidak ada data anak pada arsip tahun ini.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map((a, i) => `
+        <tr>
+          <td>${i + 1}</td>
+          <td>${escapeHtml(a.nama)}</td>
+          <td>${escapeHtml(a.statusAnak)}</td>
+          <td>${escapeHtml(a.tempatLahir || "-")}, ${escapeHtml(a.tanggalLahir || "-")}</td>
+          <td>${escapeHtml(a.statusKawin)}</td>
+          <td>${escapeHtml(a.tanggungan)}</td>
+          <td>
+            <select onchange="updateArchiveAnakTanggungan(${i}, this.value)">
+              <option value="Masih menjadi tanggungan" ${a.tanggungan === "Masih menjadi tanggungan" ? "selected" : ""}>Masih menjadi tanggungan</option>
+              <option value="Tidak lagi menjadi tanggungan" ${a.tanggungan === "Tidak lagi menjadi tanggungan" ? "selected" : ""}>Tidak lagi menjadi tanggungan</option>
+            </select>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function updateArchiveAnakTanggungan(idx, val) {
+      if (!workingArchive || !workingArchive.anak[idx]) return;
+      workingArchive.anak[idx].tanggungan = val;
+      renderWorkingSummary();
+    }
+
+    function createKp4ForSelectedYear() {
+      const y = Number(document.getElementById("kp4YearSelect").value);
+      workingArchive = {
+        year: y,
+        tanggalPengisian: document.getElementById("k_tanggal_pengisian").value || new Date().toISOString().slice(0, 10),
+        status: "Tersimpan",
+        pejabatNama: document.getElementById("k_pejabat_nama").value.trim(),
+        pejabatNip: document.getElementById("k_pejabat_nip").value.trim(),
+        profil: structuredClone(state.profil),
+        pasangan: structuredClone(state.pasangan),
+        anak: structuredClone(state.anak)
+      };
+      state.archives[String(y)] = structuredClone(workingArchive);
+      persistState();
+      loadKp4Year(y);
+      showToast(`KP4 Tahun ${y} berhasil dibuat.`);
+    }
+
+    function copyFromPreviousYear() {
+      const y = Number(document.getElementById("kp4YearSelect").value);
+      const prev = state.archives[String(y - 1)];
+      if (!prev) {
+        showToast(`Arsip tahun ${y - 1} tidak ditemukan. Menggunakan data master saat ini.`);
+        refreshFromMasterData();
+        return;
+      }
+      workingArchive = {
+        ...structuredClone(prev),
+        year: y,
+        tanggalPengisian: new Date().toISOString().slice(0, 10),
+        status: "Draft"
+      };
+      renderWorkingSummary();
+      showToast(`Data tahun ${y - 1} disalin ke form tahun ${y}.`);
+    }
+
+    function refreshFromMasterData() {
+      if (!workingArchive) return;
+      workingArchive.profil = structuredClone(state.profil);
+      workingArchive.pasangan = structuredClone(state.pasangan);
+      workingArchive.anak = structuredClone(state.anak);
+      renderWorkingSummary();
+      showToast("Data diperbarui dari Profil & Keluarga.");
+    }
+
+    function saveKp4Draft() {
+      const y = Number(document.getElementById("kp4YearSelect").value);
+      const record = {
+        ...(workingArchive || {}),
+        year: y,
+        tanggalPengisian: document.getElementById("k_tanggal_pengisian").value || new Date().toISOString().slice(0, 10),
+        pejabatNama: document.getElementById("k_pejabat_nama").value.trim(),
+        pejabatNip: document.getElementById("k_pejabat_nip").value.trim(),
+        status: "Tersimpan"
+      };
+      state.archives[String(y)] = structuredClone(record);
+      workingArchive = structuredClone(record);
+      persistState();
+      loadKp4Year(y);
+      showToast(`KP4 Tahun ${y} berhasil disimpan.`);
+    }
+
+    function goToPrintSelectedYear() {
+      const y = Number(document.getElementById("kp4YearSelect").value);
+      state.activeYear = y;
+      switchView("cetak");
+    }
+
+    /* RIWAYAT */
+    function addCustomYear() {
+      const input = prompt("Masukkan tahun KP4 (contoh: 2029):");
+      const y = Number(input);
+      if (!y || y < 1990 || y > 2100) return;
+      if (!state.years.includes(y)) {
+        state.years.push(y);
+        state.years.sort((a, b) => a - b);
+        persistState();
+      }
+      renderRiwayat();
+      syncYearSelects();
+    }
+
+    function renderRiwayat() {
+      const years = [...new Set([...state.years, ...Object.keys(state.archives).map(Number)])].sort((a, b) => a - b);
+      const tbody = document.getElementById("tbodyRiwayat");
+      tbody.innerHTML = years.map(y => {
+        const arc = state.archives[String(y)];
+        const status = arc ? (arc.status || "Tersimpan") : "Belum diisi";
+        const tgl = arc ? (arc.tanggalPengisian || "-") : "-";
+        const jmlAnak = arc ? (arc.anak || []).length : "-";
+        return `
+          <tr>
+            <td><strong>${y}</strong></td>
+            <td>${escapeHtml(tgl)}</td>
+            <td><span class="badge ${arc ? "badge-ok" : "badge-warn"}">${escapeHtml(status)}</span></td>
+            <td>${jmlAnak}</td>
+            <td style="white-space:nowrap;">
+              <button class="btn btn-sm btn-outline" onclick="openYearArchive(${y})">Buka / Edit</button>
+              <button class="btn btn-sm btn-primary" onclick="printYearArchive(${y})">Cetak Ulang</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openYearArchive(y) {
+      state.activeYear = Number(y);
+      switchView("tahunan");
+    }
+
+    function printYearArchive(y) {
+      state.activeYear = Number(y);
+      switchView("cetak");
+    }
+
+    /* DASHBOARD */
+    function renderDashboard() {
+      syncYearSelects();
+      const p = state.profil;
+      const s = state.pasangan;
+      const fullName = [p.gelarDepan, p.nama, p.gelarBelakang].filter(Boolean).join(" ") || "Belum diisi";
+      document.getElementById("dashNama").textContent = fullName;
+      document.getElementById("dashNip").textContent = p.nip || "-";
+      document.getElementById("dashGolongan").textContent = p.golongan || "-";
+      document.getElementById("dashUnit").textContent = p.unitKerja || "-";
+
+      const activeYear = Number(state.activeYear);
+      document.getElementById("dashTahunAktif").textContent = activeYear;
+
+      const hasSpouse = s && s.statusPerkawinan === "Sudah menikah" && s.nama ? 1 : 0;
+      const totalFamily = hasSpouse + (state.anak ? state.anak.length : 0);
+      document.getElementById("dashKeluarga").textContent = `${totalFamily} orang`;
+
+      const savedYears = Object.keys(state.archives).map(Number).sort((a, b) => b - a);
+      document.getElementById("dashTerakhir").textContent = savedYears.length ? String(savedYears[0]) : "Belum ada";
+
+      const alertEl = document.getElementById("dashboardAlert");
+      if (state.archives[String(activeYear)]) {
+        alertEl.className = "alert alert-ok";
+        alertEl.innerHTML = `<span>KP4 Tahun ${activeYear} berhasil disimpan dan siap dicetak.</span>`;
+      } else {
+        alertEl.className = "alert alert-warn";
+        alertEl.innerHTML = `<span>KP4 Tahun ${activeYear} belum dibuat.</span><button class="btn btn-sm btn-primary" onclick="switchView('tahunan')">Buat Sekarang</button>`;
+      }
+    }
+
+    /* CETAK PDF A4 */
+    function renderKp4Sheet(year) {
+      const y = Number(year || document.getElementById("printYearSelect").value || state.activeYear);
+      state.activeYear = y;
+      const sel = document.getElementById("printYearSelect");
+      if (sel) sel.value = String(y);
+
+      const arc = state.archives[String(y)];
+      const p = (arc && arc.profil) || state.profil;
+      const s = (arc && arc.pasangan) || state.pasangan;
+      const anakList = (arc && arc.anak) || state.anak || [];
+      const tgl = (arc && arc.tanggalPengisian) || new Date().toISOString().slice(0, 10);
+      const pejabatNama = (arc && arc.pejabatNama) || "........................................";
+      const pejabatNip = (arc && arc.pejabatNip) || "........................";
+      const fullName = [p.gelarDepan, p.nama, p.gelarBelakang].filter(Boolean).join(" ") || "................................";
+
+      const anakRows = anakList.length
+        ? anakList.map((a, i) => `
+            <tr>
+              <td style="text-align:center;">${i + 1}</td>
+              <td>${escapeHtml(a.nama)}</td>
+              <td style="text-align:center;">${escapeHtml(a.statusAnak)}</td>
+              <td>${escapeHtml(a.tempatLahir || "-")}, ${escapeHtml(a.tanggalLahir || "-")}</td>
+              <td style="text-align:center;">${escapeHtml(a.statusKawin)}</td>
+              <td>${escapeHtml(a.pendidikan || "-")} / ${escapeHtml(a.pekerjaan || "-")}</td>
+              <td>${escapeHtml(a.tanggungan)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="7" style="text-align:center;">Tidak ada data anak</td></tr>`;
+
+      document.getElementById("kp4-sheet").innerHTML = `
+        <div class="kp4-header">
+          <h2>Kartu Permohonan Penambahan Penghasilan Pegawai (KP4)</h2>
+          <p><strong>TAHUN ANGGARAN ${y}</strong> — ${escapeHtml(p.instansi || "INSTANSI PEMERINTAH")}</p>
+        </div>
+
+        <table class="kp4-info-table">
+          <tr><td style="width:190px;">1. Nama Pegawai</td><td style="width:12px;">:</td><td>${escapeHtml(fullName)}</td></tr>
+          <tr><td>2. NIP</td><td>:</td><td>${escapeHtml(p.nip || "-")}</td></tr>
+          <tr><td>3. Tempat / Tanggal Lahir</td><td>:</td><td>${escapeHtml(p.tempatLahir || "-")}, ${escapeHtml(p.tanggalLahir || "-")}</td></tr>
+          <tr><td>4. Pangkat / Golongan</td><td>:</td><td>${escapeHtml(p.golongan || "-")}</td></tr>
+          <tr><td>5. Jabatan / Unit Kerja</td><td>:</td><td>${escapeHtml(p.jabatan || "-")} / ${escapeHtml(p.unitKerja || "-")}</td></tr>
+          <tr><td>6. Status Perkawinan</td><td>:</td><td>${escapeHtml(p.statusKawin || "-")}</td></tr>
+          <tr><td>7. Alamat Rumah</td><td>:</td><td>${escapeHtml(p.alamat || "-")}</td></tr>
+        </table>
+
+        <p style="margin:8px 0 4px;"><strong>A. Data Suami / Istri</strong></p>
+        <table class="kp4-table">
+          <thead>
+            <tr>
+              <th>Nama Lengkap</th>
+              <th>NIK</th>
+              <th>TTL</th>
+              <th>Status Kawin</th>
+              <th>Pekerjaan / PNS</th>
+              <th>NIP Pasangan</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>${escapeHtml(s.nama || "-")}</td>
+              <td>${escapeHtml(s.nik || "-")}</td>
+              <td>${escapeHtml(s.tempatLahir || "-")}, ${escapeHtml(s.tanggalLahir || "-")}</td>
+              <td style="text-align:center;">${escapeHtml(s.statusPerkawinan || "-")}</td>
+              <td>${escapeHtml(s.pekerjaan || "-")} (${escapeHtml(s.statusPns || "-")})</td>
+              <td>${escapeHtml(s.statusPns === "PNS" ? (s.nip || "-") : "-")}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p style="margin:10px 0 4px;"><strong>B. Data Anak</strong></p>
+        <table class="kp4-table">
+          <thead>
+            <tr>
+              <th style="width:32px;">No</th>
+              <th>Nama Anak</th>
+              <th>Status</th>
+              <th>TTL</th>
+              <th>Kawin</th>
+              <th>Pendidikan / Kerja</th>
+              <th>Tanggungan</th>
+            </tr>
+          </thead>
+          <tbody>${anakRows}</tbody>
+        </table>
+
+        <p style="font-size:10pt; margin-top:8px;">
+          Demikian surat keterangan ini saya buat dengan sebenarnya untuk dapat dipergunakan sebagaimana mestinya.
+        </p>
+
+        <div class="kp4-sig-grid">
+          <div>
+            <div>Mengetahui / Menyetujui,</div>
+            <div>Pejabat yang Berwenang</div>
+            <div class="kp4-sig-space"></div>
+            <div><strong><u>${escapeHtml(pejabatNama)}</u></strong></div>
+            <div>NIP. ${escapeHtml(pejabatNip)}</div>
+          </div>
+          <div>
+            <div>Tanggal: ${escapeHtml(tgl)}</div>
+            <div>Pegawai Negeri Sipil yang Bersangkutan,</div>
+            <div class="kp4-sig-space"></div>
+            <div><strong><u>${escapeHtml(fullName)}</u></strong></div>
+            <div>NIP. ${escapeHtml(p.nip || "-")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function downloadPdf() {
+      const y = document.getElementById("printYearSelect").value || state.activeYear;
+      renderKp4Sheet(y);
+      const element = document.getElementById("kp4-sheet");
+      const opt = {
+        margin: 0,
+        filename: `KP4_PNS_${state.profil.nip || "MANDIRI"}_${y}.pdf`,
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+      if (typeof html2pdf === "function") {
+        html2pdf().set(opt).from(element).save();
+        showToast(`Mengunduh PDF KP4 Tahun ${y}...`);
+      } else {
+        window.print();
+      }
+    }
+
+    /* BACKUP & RESTORE (JSON + EXCEL) */
+    function exportJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `KP4_PNS_MANDIRI_BACKUP_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON berhasil diunduh.");
+    }
+
+    function importJson(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          state = {
+            ...structuredClone(DEFAULT_STATE),
+            ...parsed,
+            profil: { ...DEFAULT_STATE.profil, ...(parsed.profil || {}) },
+            pasangan: { ...DEFAULT_STATE.pasangan, ...(parsed.pasangan || {}) },
+            anak: Array.isArray(parsed.anak) ? parsed.anak : [],
+            archives: parsed.archives && typeof parsed.archives === "object" ? parsed.archives : {}
+          };
+          persistState("✓ Dipulihkan dari JSON");
+          switchView("dashboard");
+          showToast("Data berhasil dipulihkan dari JSON.");
+        } catch {
+          alert("File JSON tidak valid.");
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = "";
+    }
+
+    function exportExcel() {
+      if (typeof XLSX === "undefined") {
+        alert("Pustaka Excel tidak tersedia saat ini.");
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([state.profil]), "Profil");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet([state.pasangan]), "Pasangan");
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.anak.length ? state.anak : [{}]), "Anak");
+      const riwayatRows = Object.values(state.archives).map(a => ({
+        Tahun: a.year,
+        TanggalPengisian: a.tanggalPengisian,
+        Status: a.status,
+        JumlahAnak: (a.anak || []).length
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(riwayatRows.length ? riwayatRows : [{}]), "RiwayatKP4");
+      XLSX.writeFile(wb, `KP4_PNS_MANDIRI_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      showToast("Data berhasil diekspor ke Excel.");
+    }
+
+    function importExcel(ev) {
+      const file = ev.target.files?.[0];
+      if (!file || typeof XLSX === "undefined") return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const wb = XLSX.read(data, { type: "array" });
+          if (wb.Sheets["Profil"]) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets["Profil"]);
+            if (rows[0]) state.profil = { ...state.profil, ...rows[0] };
+          }
+          if (wb.Sheets["Pasangan"]) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets["Pasangan"]);
+            if (rows[0]) state.pasangan = { ...state.pasangan, ...rows[0] };
+          }
+          if (wb.Sheets["Anak"]) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets["Anak"]).filter(r => r.nama);
+            if (rows.length) state.anak = rows.map((r, i) => ({ id: r.id || `imp_${Date.now()}_${i}`, ...r }));
+          }
+          persistState("✓ Diimpor dari Excel");
+          switchView("dashboard");
+          showToast("Data berhasil diimpor dari Excel.");
+        } catch {
+          alert("Gagal membaca file Excel.");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      ev.target.value = "";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Init
+    syncYearSelects();
+    renderDashboard();
+  </script>
+</body>
+</html>
